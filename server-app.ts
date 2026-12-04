@@ -48,7 +48,7 @@ function getAiClient(): GoogleGenAI {
   });
 }
 
-function getTtsAiClient(): GoogleGenAI {
+function getBetaAiClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey: requireGeminiApiKey(),
     apiVersion: 'v1beta',
@@ -381,23 +381,21 @@ export function createApiApp(): express.Express {
       };
 
       const ai = getAiClient();
+      const betaAi = getBetaAiClient();
       let transcript = '';
       let lastTranscribeError: unknown = null;
 
       try {
-        const transcriptionResponse = await ai.models.generateContent({
+        const transcriptionResponse = await betaAi.models.generateContent({
           model: 'gemini-3.5-transcribe',
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                audioPart,
-                {
-                  text: `Transcribe this ${courseName} lecture speech accurately into clear written paragraphs, preserving subject terminology, formulas, and definitions.`,
-                },
-              ],
-            },
-          ],
+          contents: {
+            parts: [
+              audioPart,
+              {
+                text: `Transcribe this ${courseName} lecture speech accurately into clear written paragraphs, preserving subject terminology, formulas, and definitions.`,
+              },
+            ],
+          },
         });
         transcript = (transcriptionResponse.text || '').trim();
       } catch (err) {
@@ -405,9 +403,8 @@ export function createApiApp(): express.Express {
           throw err;
         }
         lastTranscribeError = err;
-        console.warn(
-          '[transcribe-and-structure] gemini-3.5-transcribe failed, falling back to gemini-4-hydrogen:',
-          err instanceof Error ? err.message : err
+        console.info(
+          '[transcribe-and-structure] Primary transcription model unavailable, falling back to gemini-4-hydrogen.'
         );
       }
 
@@ -415,17 +412,14 @@ export function createApiApp(): express.Express {
         try {
           const fallbackResp = await ai.models.generateContent({
             model: 'gemini-4-hydrogen',
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  audioPart,
-                  {
-                    text: `Listen carefully to this ${courseName} lecture audio and transcribe every spoken word accurately into clean paragraphs. Output only the transcript text.`,
-                  },
-                ],
-              },
-            ],
+            contents: {
+              parts: [
+                audioPart,
+                {
+                  text: `Listen carefully to this ${courseName} lecture audio and transcribe every spoken word accurately into clean paragraphs. Output only the transcript text.`,
+                },
+              ],
+            },
           });
           transcript = (fallbackResp.text || '').trim();
         } catch (fallbackErr) {
@@ -751,7 +745,7 @@ ${historyText ? `Previous Discussion:\n${historyText}\n\n` : ''}Student Question
         return;
       }
 
-      const ttsAi = getTtsAiClient();
+      const ttsAi = getBetaAiClient();
       const response = await ttsAi.models.generateContent({
         model: 'gemini-3.8-flash-lite-tts',
         contents: [
