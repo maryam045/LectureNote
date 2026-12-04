@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
+  Download,
   FileAudio,
   FileText,
   Loader2,
@@ -695,6 +696,48 @@ export function LectureRecorderView({
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Retry Convert to Note</span>
               </button>
+              <a
+                href={pendingRecording.previewUrl}
+                download={`lecture-recording-${new Date().toISOString().slice(0, 10)}.${
+                  pendingRecording.mimeType.includes('wav') ? 'wav' : 'webm'
+                }`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Audio</span>
+              </a>
+              {liveCaptions.trim().length >= 10 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProcessing(true);
+                    setErrorMsg(null);
+                    setProcessingStep('Saving live captions as lecture note...');
+                    void saveNewNote({
+                      transcript: liveCaptions.trim(),
+                      suggestedTitle: titleHint.trim() || 'Recorded Lecture Draft',
+                      structuredNotes: liveCaptions.trim(),
+                      summary: liveCaptions.trim().slice(0, 400),
+                      keyTakeaways: [],
+                      keyTerms: [],
+                      durationSeconds: pendingRecording.durationSeconds,
+                    })
+                      .catch((saveErr) => {
+                        setErrorMsg(
+                          saveErr instanceof Error ? saveErr.message : 'Failed to save live caption draft.'
+                        );
+                      })
+                      .finally(() => {
+                        setProcessing(false);
+                        setProcessingStep('');
+                      });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Save Live Captions as Note</span>
+                </button>
+              )}
             </div>
           )}
         </div>
