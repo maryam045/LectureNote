@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public student profile and study streak leaderboard summary without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "major": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "isDiscoverable": { "type": "boolean" },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "streakShields": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "weeklyStudyDays": { "type": "array" },
+        "notesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "displayName",
+        "major",
+        "isDiscoverable",
+        "currentStreak",
+        "longestStreak",
+        "totalPoints",
+        "streakShields",
+        "lastStudyDate",
+        "weeklyStudyDays",
+        "notesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Owner-only private user preferences and PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "dailyGoalMinutes": { "type": "integer" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "dailyGoalMinutes", "theme", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Atomic reservation mapping a lowercase username to a user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Academic course or subject owned by a student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "color": { "type": "string", "enum": ["cobalt", "emerald", "amber", "indigo", "slate"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "name", "color", "createdAt", "updatedAt"]
+    },
+    "Folder": {
+      "title": "Folder",
+      "description": "Organizational folder within a course.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "name", "createdAt", "updatedAt"]
+    },
+    "LectureNote": {
+      "title": "LectureNote",
+      "description": "Recorded or written lecture note with transcript, AI summary, and key terms.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "folderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "lecturer": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "durationSeconds": { "type": "integer" },
+        "transcript": { "type": "string", "minLength": 0, "maxLength": 60000 },
+        "content": { "type": "string", "minLength": 0, "maxLength": 80000 },
+        "summary": { "type": "string", "minLength": 0, "maxLength": 15000 },
+        "keyTakeaways": { "type": "array" },
+        "keyTerms": { "type": "array" },
+        "sharedFromUsername": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "sourceShareId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "courseId",
+        "folderId",
+        "title",
+        "lecturer",
+        "durationSeconds",
+        "transcript",
+        "content",
+        "summary",
+        "keyTakeaways",
+        "keyTerms",
+        "sharedFromUsername",
+        "sourceShareId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NoteQuiz": {
+      "title": "NoteQuiz",
+      "description": "AI-generated practice quiz attached to a lecture note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "noteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "difficulty": { "type": "string", "enum": ["foundational", "standard", "challenge"] },
+        "questionsCount": { "type": "integer" },
+        "questions": { "type": "array" },
+        "isCompleted": { "type": "boolean" },
+        "score": { "type": "integer" },
+        "completedDate": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "noteId",
+        "difficulty",
+        "questionsCount",
+        "questions",
+        "isCompleted",
+        "score",
+        "completedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NoteChatMessage": {
+      "title": "NoteChatMessage",
+      "description": "Question and answer message grounded in a lecture note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "noteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "noteId", "role", "text", "createdAt"]
+    },
+    "NoteShareRequest": {
+      "title": "NoteShareRequest",
+      "description": "Peer-to-peer lecture note share request sent by username search.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUsername": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_]+$" },
+        "senderDisplayName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUsername": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_]+$" },
+        "noteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "noteTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "courseName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "noteContent": { "type": "string", "minLength": 0, "maxLength": 80000 },
+        "noteTranscript": { "type": "string", "minLength": 0, "maxLength": 60000 },
+        "noteSummary": { "type": "string", "minLength": 0, "maxLength": 15000 },
+        "keyTakeaways": { "type": "array" },
+        "keyTerms": { "type": "array" },
+        "personalMessage": { "type": "string", "minLength": 0, "maxLength": 280 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderUid",
+        "senderUsername",
+        "senderDisplayName",
+        "recipientUid",
+        "recipientUsername",
+        "noteId",
+        "noteTitle",
+        "courseName",
+        "noteContent",
+        "noteTranscript",
+        "noteSummary",
+        "keyTakeaways",
+        "keyTerms",
+        "personalMessage",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyPact": {
+      "title": "StudyPact",
+      "description": "Shared duo study streak agreement between two classmates.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "initiatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "initiatorUsername": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_]+$" },
+        "initiatorDisplayName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "partnerUsername": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_]+$" },
+        "partnerDisplayName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "status": { "type": "string", "enum": ["pending", "active", "declined"] },
+        "pactStreak": { "type": "integer" },
+        "longestPactStreak": { "type": "integer" },
+        "initiatorLastStudyDate": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "partnerLastStudyDate": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "lastCompletedDate": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "lastNudgedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "lastNudgedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "memberUids",
+        "initiatorUid",
+        "partnerUid",
+        "initiatorUsername",
+        "initiatorDisplayName",
+        "partnerUsername",
+        "partnerDisplayName",
+        "status",
+        "pactStreak",
+        "longestPactStreak",
+        "initiatorLastStudyDate",
+        "partnerLastStudyDate",
+        "lastCompletedDate",
+        "lastNudgedBy",
+        "lastNudgedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publicly discoverable scholar profiles and streak metrics (no PII)."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserInfo" },
+      "description": "Private PII and user settings isolated strictly to the account owner."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username registry mapping to user UID."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses and subjects owned by individual students."
+    },
+    "/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/Folder" },
+      "description": "Folders within a student's course."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/LectureNote" },
+      "description": "Lecture notes, transcripts, AI summaries, and extracted terms."
+    },
+    "/notes/{noteId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/NoteQuiz" },
+      "description": "Practice quizzes generated from a lecture note."
+    },
+    "/notes/{noteId}/chatMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/NoteChatMessage" },
+      "description": "Q&A chat messages about what was taught in the lecture."
+    },
+    "/noteShares/{shareId}": {
+      "schema": { "$ref": "#/entities/NoteShareRequest" },
+      "description": "Peer-to-peer note share requests sent by username search."
+    },
+    "/studyPacts/{pactId}": {
+      "schema": { "$ref": "#/entities/StudyPact" },
+      "description": "Shared duo study streak pacts between two students."
+    }
+  }
+}

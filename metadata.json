@@ -1,0 +1,6 @@
+{
+  "name": "LectureNote AI",
+  "description": "Record lectures, organize course notes, study with AI summaries, quizzes, and class Q&A, share notes by username, and keep study streaks on the leaderboard.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
