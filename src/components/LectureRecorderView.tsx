@@ -314,24 +314,38 @@ export function LectureRecorderView({
     audioCtxRef.current?.close().catch(() => {});
     audioCtxRef.current = null;
 
-    // Build clean 16kHz mono WAV so transcription always receives standard uncompressed PCM WAV
+    // Build clean 16kHz mono WAV by default; for longer recordings (>3MB WAV), use compressed audio if smaller
     let finalBlob: Blob | null = null;
     let finalMime = 'audio/wav';
+
+    const rawMime = recorder?.mimeType || 'audio/webm';
+    const rawBlob =
+      chunksRef.current.length > 0 ? new Blob(chunksRef.current, { type: rawMime }) : null;
 
     if (pcmChunksRef.current.length > 0) {
       const merged = mergeFloat32Chunks(pcmChunksRef.current);
       if (merged.length > 1600) {
-        finalBlob = encodeWavFromMonoPcm(merged, sampleRateRef.current);
-        finalMime = 'audio/wav';
+        const wavBlob = encodeWavFromMonoPcm(merged, sampleRateRef.current);
+        if (wavBlob.size <= 3 * 1024 * 1024 || !rawBlob || rawBlob.size >= wavBlob.size) {
+          finalBlob = wavBlob;
+          finalMime = 'audio/wav';
+        } else {
+          finalBlob = rawBlob;
+          finalMime = rawMime;
+        }
       }
     }
 
-    if (!finalBlob && chunksRef.current.length > 0) {
-      const rawMime = recorder?.mimeType || 'audio/webm';
-      const rawBlob = new Blob(chunksRef.current, { type: rawMime });
+    if (!finalBlob && rawBlob) {
       try {
-        finalBlob = await convertAudioBlobToWav(rawBlob);
-        finalMime = 'audio/wav';
+        const wavBlob = await convertAudioBlobToWav(rawBlob);
+        if (wavBlob.size <= 3 * 1024 * 1024 || rawBlob.size >= wavBlob.size) {
+          finalBlob = wavBlob;
+          finalMime = 'audio/wav';
+        } else {
+          finalBlob = rawBlob;
+          finalMime = rawMime;
+        }
       } catch {
         finalBlob = rawBlob;
         finalMime = rawMime;

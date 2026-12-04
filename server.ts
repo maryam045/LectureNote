@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import path from 'node:path';
 import express from 'express';
-import { createApiApp } from './server-app.ts';
+import { createApiApp } from './api/index.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
